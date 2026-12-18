@@ -21,8 +21,10 @@
 <meta name="twitter:image" content="https://coin-three-phi.vercel.app/assets/og.png">
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="celebrate.css">
 </head>
 <body>
+<div id="banner" class="banner" hidden></div>
 <main>
 
   <section class="hero">
@@ -64,6 +66,11 @@
       </div>
     </div>
     <p class="note" id="liveNote" hidden></p>
+  </section>
+
+  <section class="updates" id="updatesBox" hidden>
+    <h2>Updates</h2>
+    <ul id="updates"></ul>
   </section>
 
   <section class="feed" id="feedBox" hidden>
@@ -109,6 +116,7 @@
   <p id="contractLine" hidden>Contract: <a id="contractLink" href="#" target="_blank" rel="noopener noreferrer">view on BscScan</a></p>
 </footer>
 
+<script src="celebrate.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

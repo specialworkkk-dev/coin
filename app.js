@@ -144,6 +144,7 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
     if (!CONFIGURED) { showSoon(); return Promise.resolve(); }
     return api("/api/public/coin").then(function (d) {
       lastGood = d;
+      if (d && d.enabled) { setBanner(d.banner); renderPosts(d.posts); }
       render(d);
     }, function () {
       // network/API trouble: keep what we last showed; never invent numbers
@@ -153,6 +154,99 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
   load();
   setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+
+  // ---------- banner + updates (written by the admin; plain text only) ----------
+  function setBanner(b) {
+    var box = $("banner");
+    box.textContent = "";
+    if (!b || !b.title) { box.hidden = true; return; }
+    var u = safeUrl(b.link);
+    if (u) {
+      var a = document.createElement("a");
+      a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = b.title;
+      box.appendChild(a);
+    } else {
+      box.textContent = b.title;
+    }
+    box.hidden = false;
+  }
+
+  function countdownText(iso) {
+    var ms = Date.parse(iso) - Date.now();
+    if (!isFinite(ms)) return "";
+    if (ms <= 0) return "Live now";
+    var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    if (d > 0) return "Starts in " + d + "d " + h + "h";
+    if (h > 0) return "Starts in " + h + "h " + m + "m";
+    return "Starts in " + m + "m " + (s % 60) + "s";
+  }
+  var countdowns = [];
+  function renderPosts(list) {
+    var ul = $("updates");
+    ul.textContent = "";
+    countdowns = [];
+    var posts = (Array.isArray(list) ? list : []).filter(function (p) { return p && p.title; });
+    posts.forEach(function (p) {
+      var li = document.createElement("li");
+      li.className = "post" + (p.pinned ? " pinned" : "");
+      var img = safeUrl(p.imageUrl);
+      if (img) {
+        var im = document.createElement("img");
+        im.className = "pic"; im.src = img; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+        im.onerror = function () { im.remove(); };
+        li.appendChild(im);
+      }
+      var box = document.createElement("div"); box.className = "in";
+      var k = document.createElement("span"); k.className = "k";
+      k.textContent = p.kind === "event" ? "Event" : "News";
+      box.appendChild(k);
+      var h = document.createElement("h3"); h.textContent = p.title; box.appendChild(h);
+      if (p.kind === "event" && p.startsAt) {
+        var w = document.createElement("span"); w.className = "when"; w.textContent = countdownText(p.startsAt);
+        box.appendChild(w); countdowns.push({ el: w, at: p.startsAt });
+      }
+      if (p.text) { var t = document.createElement("p"); t.textContent = p.text; box.appendChild(t); }
+      var u = safeUrl(p.link);
+      if (u) {
+        var a = document.createElement("a");
+        a.className = "go"; a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Open ↗";
+        box.appendChild(a);
+      }
+      li.appendChild(box);
+      ul.appendChild(li);
+    });
+    $("updatesBox").hidden = posts.length === 0;
+  }
+  setInterval(function () { countdowns.forEach(function (c) { c.el.textContent = countdownText(c.at); }); }, 1000);
+
+  // ---------- celebrations (played by the admin) ----------
+  var SEEN_KEY = "rbt_cel_seen";
+  var firstLive = true;
+  function checkLive() {
+    if (!CONFIGURED || !window.RBTCelebrate) return;
+    var first = firstLive; firstLive = false;
+    api("/api/public/coin/live").then(function (d) {
+      var c = d && d.enabled && d.celebration;
+      if (!c || !c.seq) return;
+      var seen = parseInt(lsGet(SEEN_KEY) || "0", 10) || 0;
+      if (c.seq <= seen) return;
+      lsSet(SEEN_KEY, String(c.seq));
+      // someone opening the page long after it happened should not see an old celebration
+      var age = Date.parse(d.now) - Date.parse(c.at);
+      if (first && (!isFinite(age) || age > 120000)) return;
+      window.RBTCelebrate.play(c.kind, c.title, c.message);
+    }, function () {});
+  }
+  checkLive();
+  setInterval(function () { if (!document.hidden) checkLive(); }, 15000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkLive(); });
+
+  // preview from Admin: /?demo=treasure&t=Title&m=Message plays it for this visitor only
+  (function () {
+    var q = new URLSearchParams(location.search), kind = q.get("demo");
+    if (!kind || !window.RBTCelebrate) return;
+    setTimeout(function () { window.RBTCelebrate.play(kind, (q.get("t") || "").slice(0, 40), (q.get("m") || "").slice(0, 140)); }, 350);
+  })();
 
   // ---------- join form ----------
   var form = $("joinForm"), msg = $("formMsg"), busy = false;

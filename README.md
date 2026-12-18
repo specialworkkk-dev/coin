@@ -28,10 +28,19 @@ Copy rules for both pages: no promises about price or profit, never say customer
 - `GET  /api/public/coin` → `{ enabled, launched, supply, burned, burnedPct, burns:[{day,tokens,txUrl}], contractUrl? }`
 - `POST /api/public/coin/join` → body `{ choice: "join"|"not_join", name?, device }`, returns `{ ok, choice, telegramUrl? }`
 - `POST /api/public/coin/click` → body `{ device }`
+- `GET  /api/public/coin/live` → `{ enabled, now, celebration: { seq, kind, title, message, at } | null }` (polled every 15 s)
+
+The main endpoint also returns `banner` (one line at the top) and `posts` (up to 5 news / event cards). All of it is plain text and is written with `textContent`.
 
 While `launched` is false (or the API is unreachable or the placeholder `API` is unchanged) the page shows **"Launching soon"** and no numbers. The burn feed and contract link only appear once launched. The contract link is shown only if the API sends `contractUrl` (https URL).
 
 The device id is a random value kept in `localStorage`. No email, wallet or IP is collected by this site.
+
+## Celebrations (played from Admin → Coin)
+
+`celebrate.js` + `celebrate.css` hold five full-screen scenes: `treasure` (a chest opens and the coin comes out), `fireworks`, `goldrain`, `rocket` and `burn`. When the admin presses **Play for everyone**, every open page shows it within about 15 seconds, once per click. A visitor who opens the page more than 2 minutes after a click does not see it. `prefers-reduced-motion` gets a still coin and the message card.
+
+Preview any of them yourself, for you only: `/?demo=treasure&t=Big%20title&m=Small%20message`.
 
 ## Logo
 
