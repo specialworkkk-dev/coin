@@ -1,0 +1,99 @@
+:root{
+  --bg:#0b0a08; --card:#16130d; --line:#2b2517;
+  --gold:#f7c948; --gold2:#d69a14; --text:#f4efe2; --mute:#a59d88;
+  --tg:#2aabee;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--text);
+  background:radial-gradient(120% 60% at 50% 0,#2a2210 0,var(--bg) 60%) no-repeat, var(--bg);
+  font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  overflow-x:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+main{max-width:520px;margin:0 auto;padding:24px 20px 8px}
+section{margin-bottom:36px}
+h1,h2{margin:0}
+h2{font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:center;margin-bottom:16px}
+
+/* hero */
+.hero{text-align:center;padding-top:8px}
+.coin{width:220px;height:240px;margin:0 auto;perspective:900px;position:relative}
+.coin-spin{width:220px;height:220px;position:relative;transform-style:preserve-3d;animation:spin 7s linear infinite}
+.face,.edge{position:absolute;inset:0;width:220px;height:220px;border-radius:50%}
+.face{backface-visibility:hidden}
+.front{transform:translateZ(6px)}
+.back{transform:rotateY(180deg) translateZ(6px)}
+.edge{background:linear-gradient(90deg,#8f5c06,#f7c948 50%,#8f5c06);transform:translateZ(var(--z))}
+.coin-shadow{position:absolute;left:50%;bottom:0;width:150px;height:18px;margin-left:-75px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(247,201,72,.35),transparent);animation:pulse 7s linear infinite}
+@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes pulse{50%{transform:scaleX(.55);opacity:.6}}
+h1{font-size:clamp(4rem,22vw,6.5rem);font-weight:900;letter-spacing:.06em;line-height:1;margin-top:8px;
+  background:linear-gradient(180deg,#fff1b0,var(--gold) 45%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:8px 0 0;font-size:1.25rem;color:#e6dfca}
+
+.more{display:inline-flex;align-items:center;gap:6px;margin-top:14px;min-height:48px;padding:0 18px;border:1px solid #4a4128;border-radius:999px;color:var(--gold);text-decoration:none;font-weight:700}
+.more:hover{background:#1c170b}
+
+/* live */
+.stats{display:grid;gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;text-align:center}
+.stat.big{border-color:#5b4614;background:linear-gradient(180deg,#1f190c,var(--card))}
+.label{display:block;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.num{display:block;font-size:2.1rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}
+.big .num{font-size:2.8rem}
+.sub{display:block;font-size:.9rem;color:var(--mute);margin-top:2px;min-height:1.2em}
+.stat:not(.big){display:inline-block}
+@media (min-width:420px){.stats{grid-template-columns:1fr 1fr}.stat.big{grid-column:1/-1}.stat:not(.big){display:block}}
+.soon{display:flex;gap:12px;align-items:center;justify-content:center;background:var(--card);border:1px solid #5b4614;
+  border-radius:18px;padding:22px;font-size:1.6rem;color:var(--gold)}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(247,201,72,.6);animation:ping 1.8s infinite}
+@keyframes ping{to{box-shadow:0 0 0 14px rgba(247,201,72,0)}}
+.note{text-align:center;color:var(--mute);font-size:.9rem;margin:10px 0 0}
+
+/* feed */
+#feed{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#feed li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#feed .d{color:var(--mute);font-size:.9rem;min-width:5.5em}
+#feed .t{flex:1;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+#feed a{color:var(--text);font-size:.9rem;padding:12px 6px;min-height:48px;display:inline-flex;align-items:center}
+
+/* join */
+.join{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 18px}
+#joinForm{display:grid;gap:10px}
+.opt{text-transform:none;letter-spacing:0}
+input[type=text]{width:100%;min-height:52px;border-radius:14px;border:1px solid #3a3220;background:#0f0d08;color:var(--text);padding:0 16px;font:inherit;font-size:1.05rem}
+input::placeholder{color:#6f6753}
+.btns{display:grid;gap:12px;margin-top:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;border-radius:16px;
+  font:inherit;font-size:1.15rem;font-weight:800;text-decoration:none;cursor:pointer;border:2px solid transparent;transition:transform .08s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.gold{background:linear-gradient(180deg,#ffe28a,var(--gold) 50%,var(--gold2));color:#2a1b00}
+.btn.ghost{background:transparent;color:var(--text);border-color:#4a4128}
+.btn.tg{background:var(--tg);color:#fff;min-height:64px;font-size:1.3rem;width:100%}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;min-height:48px;padding:0 12px;cursor:pointer}
+.msg{margin:4px 0 0;text-align:center;color:#ffb4a8;min-height:1.2em}
+.msg.ok{color:var(--mute)}
+.thanks{display:grid;gap:14px;justify-items:center;text-align:center}
+.thanks[hidden],[hidden]{display:none!important}
+.check{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:2rem;font-weight:900;color:#2a1b00;background:linear-gradient(180deg,#ffe28a,var(--gold2))}
+.big-line{margin:0;font-size:1.8rem;font-weight:800}
+.small{margin:0;color:var(--mute)}
+
+/* a11y */
+:focus{outline:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+footer{max-width:520px;margin:0 auto;padding:12px 20px 40px;text-align:center;color:var(--mute);font-size:.85rem}
+footer p{margin:4px 0}
+footer a{color:var(--gold)}
+
+@media (prefers-reduced-motion:reduce){
+  .coin-spin,.coin-shadow,.pulse{animation:none}
+  .coin-spin{transform:rotateY(-18deg)}
+  .btn{transition:none}
+}
