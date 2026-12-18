@@ -1,5 +1,5 @@
 // ===== CONFIG: the only line you need to change =====
-const API = "https://YOUR-MAIN-APP-DOMAIN"; // origin of the Review Booster app, no trailing slash
+const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Booster app, no trailing slash
 // ====================================================
 
 (function () {
