@@ -115,3 +115,22 @@ footer a{color:var(--gold)}
 .post p{margin:0;color:#e6dfca;overflow-wrap:anywhere}
 .post .when{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800;font-size:1.05rem}
 .post a.go{color:var(--gold);font-weight:700;min-height:48px;display:inline-flex;align-items:center}
+
+/* community goals */
+.goals{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
+.goals h2{margin:0}
+.goals .goalnow{margin:0;color:var(--mute)}
+.goals .goalnow span{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+.goals .bar{height:12px;border-radius:99px;background:#24200f;overflow:hidden}
+.goals .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .8s ease}
+.goals .goalnext{margin:0;font-weight:700}
+.goals ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.goals li{display:flex;align-items:flex-start;gap:10px;min-height:44px;color:var(--mute)}
+.goals li.done{color:var(--text)}
+.goals .tick{color:var(--gold);font-weight:800;width:1.2em;text-align:center}
+.goals .g{flex:1;display:grid;gap:2px;overflow-wrap:anywhere}
+.goals .g strong{display:block}
+.goals .g small{color:var(--gold)}
+.goals li a{color:var(--gold);font-weight:700;align-self:center;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.goals .bar i{transition:none}}
+.goals[hidden]{display:none}

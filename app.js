@@ -144,7 +144,7 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
     if (!CONFIGURED) { showSoon(); return Promise.resolve(); }
     return api("/api/public/coin").then(function (d) {
       lastGood = d;
-      if (d && d.enabled) { setBanner(d.banner); renderPosts(d.posts); }
+      if (d && d.enabled) { setBanner(d.banner); renderPosts(d.posts); renderGoals(d.milestones); }
       render(d);
     }, function () {
       // network/API trouble: keep what we last showed; never invent numbers
@@ -218,6 +218,54 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
     $("updatesBox").hidden = posts.length === 0;
   }
   setInterval(function () { countdowns.forEach(function (c) { c.el.textContent = countdownText(c.at); }); }, 1000);
+
+  // ---------- community goals (all shops' scans; shown only when the admin turned them on) ----------
+  function renderGoals(m) {
+    var box = $("goalsBox");
+    var goals = m && Array.isArray(m.goals) ? m.goals.filter(function (g) { return g && isFinite(Number(g.scans)); }) : [];
+    var total = m ? Number(m.scans) : NaN;
+    if (!goals.length || !isFinite(total)) { box.hidden = true; return; }
+    goals.sort(function (a, b) { return a.scans - b.scans; });
+    $("goalScans").textContent = fmt(total);
+    var next = null;
+    goals.forEach(function (g) { if (!g.reached && !next) next = g; });
+    var prevScans = 0;
+    goals.forEach(function (g) { if (g.reached && g.scans > prevScans) prevScans = g.scans; });
+    var pct = next ? Math.max(0, Math.min(100, ((total - prevScans) / (next.scans - prevScans)) * 100)) : 100;
+    $("goalFill").style.width = pct.toFixed(1) + "%";
+    $("goalBar").setAttribute("aria-valuenow", String(Math.round(pct)));
+    $("goalNext").textContent = next
+      ? "Next goal: " + fmt(next.scans) + " scans (" + fmt(Math.max(0, next.scans - total)) + " to go)"
+      : "Every goal reached. Thank you!";
+    var ul = $("goalList");
+    ul.textContent = "";
+    goals.forEach(function (g) {
+      var li = document.createElement("li");
+      li.className = g.reached ? "done" : "";
+      var mark = document.createElement("span"); mark.className = "tick"; mark.textContent = g.reached ? "✓" : "○";
+      mark.setAttribute("aria-hidden", "true");
+      var main = document.createElement("span"); main.className = "g";
+      var t = document.createElement("strong"); t.textContent = fmt(g.scans) + " scans";
+      var s = document.createElement("span"); s.textContent = String(g.title || "");
+      main.appendChild(t); main.appendChild(s);
+      var bonus = Number(g.bonusRbt);
+      if (bonus > 0) {
+        var b = document.createElement("small");
+        b.textContent = (g.reached ? "Bonus burn announced: " : "Bonus burn: ") + fmt(bonus) + " RBT";
+        main.appendChild(b);
+      }
+      li.appendChild(mark); li.appendChild(main);
+      var u = g.reached ? safeUrl(g.txUrl) : "";
+      if (u) {
+        var a = document.createElement("a");
+        a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "verify ↗";
+        a.setAttribute("aria-label", "Verify the bonus burn for " + fmt(g.scans) + " scans");
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+    box.hidden = false;
+  }
 
   // ---------- celebrations (played by the admin) ----------
   var SEEN_KEY = "rbt_cel_seen";
