@@ -209,7 +209,7 @@
 
   // ---------- the overlay ----------
   function play(kind, title, message, preview) {
-    if (!SCENES[kind]) kind = "treasure";
+    if (!Object.prototype.hasOwnProperty.call(SCENES, kind)) kind = "treasure";
     if (active) active.close(true);
 
     var root = el("div", "celeb");
