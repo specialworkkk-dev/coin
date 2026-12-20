@@ -145,6 +145,7 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
     return api("/api/public/coin").then(function (d) {
       lastGood = d;
       if (d && d.enabled) { setBanner(d.banner); renderPosts(d.posts); renderGoals(d.milestones); }
+      else if (d) { setBanner(null); renderPosts([]); renderGoals(null); } // switched off: nothing old stays on screen
       render(d);
     }, function () {
       // network/API trouble: keep what we last showed; never invent numbers
@@ -272,8 +273,9 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
   var firstLive = true;
   function checkLive() {
     if (!CONFIGURED || !window.RBTCelebrate) return;
-    var first = firstLive; firstLive = false;
+    var first = firstLive;
     api("/api/public/coin/live").then(function (d) {
+      firstLive = false; // only once a poll has really worked, so a failed first try can't replay an old celebration
       var c = d && d.enabled && d.celebration;
       if (!c || !c.seq) return;
       var seen = parseInt(lsGet(SEEN_KEY) || "0", 10) || 0;
@@ -293,7 +295,8 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
   (function () {
     var q = new URLSearchParams(location.search), kind = q.get("demo");
     if (!kind || !window.RBTCelebrate) return;
-    setTimeout(function () { window.RBTCelebrate.play(kind, (q.get("t") || "").slice(0, 40), (q.get("m") || "").slice(0, 140)); }, 350);
+    // Anyone can open this link with their own words, so a preview always says so on screen.
+    setTimeout(function () { window.RBTCelebrate.play(kind, (q.get("t") || "").slice(0, 40), (q.get("m") || "").slice(0, 140), true); }, 350);
   })();
 
   // ---------- join form ----------
@@ -323,10 +326,17 @@ const API = "https://rating-flax-delta.vercel.app"; // origin of the Review Boos
     if (focusEl && choice !== null && document.activeElement !== focusEl) try { focusEl.focus({ preventScroll: true }); } catch (e) {}
   }
 
+  // Older browsers don't say which button was tapped when the form is sent, so remember the last tap.
+  var lastChoice = null;
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener("click", function () { lastChoice = b.getAttribute("data-choice"); });
+  });
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (busy) return;
-    var choice = (ev.submitter && ev.submitter.getAttribute("data-choice")) || "join";
+    var choice = (ev.submitter && ev.submitter.getAttribute("data-choice")) || lastChoice;
+    if (choice !== "join" && choice !== "not_join") { setMsg("Please tap “Join the community” or “Not now”."); return; }
     if (!navigator.onLine) { setMsg("You're offline. Try again when you're back online."); return; }
     if (!CONFIGURED) { setMsg("Not connected yet. Please come back soon."); return; }
     var name = $("name").value.trim().slice(0, 40);

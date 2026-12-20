@@ -208,7 +208,7 @@
   };
 
   // ---------- the overlay ----------
-  function play(kind, title, message) {
+  function play(kind, title, message, preview) {
     if (!SCENES[kind]) kind = "treasure";
     if (active) active.close(true);
 
@@ -221,6 +221,7 @@
     var card = el("div", "celeb-card", root);
     if (title) { var h = el("h2", "", card); h.textContent = title; }
     if (message) { var p = el("p", "", card); p.textContent = message; }
+    if (preview) el("span", "celeb-preview", card).textContent = "Preview only · not an official announcement";
     el("span", "celeb-hint", card).textContent = "Tap to close";
     var closeBtn = el("button", "celeb-close", root);
     closeBtn.type = "button"; closeBtn.setAttribute("aria-label", "Close"); closeBtn.textContent = "✕";
